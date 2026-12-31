@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release - TBD
 
+## [v1.6.0] - 2026-12-31
+
+### Added
+- Linux is now a supported platform. Every change is installed and tested on Debian and Alpine.
+
+### Fixed
+- Entering a worktree no longer crashes when `SHELL` is unset or points to a missing shell, which is common in containers. Yggtree falls back to an installed shell.
+
 ### Changed
 - Yggtree now requires Node.js 22.13 or newer. The installer and launcher stop with a clear message on older versions.
 - Commands now refuse extra arguments instead of ignoring them, so typos no longer go unnoticed.

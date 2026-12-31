@@ -2,11 +2,11 @@ import inquirer from 'inquirer';
 import chalk from 'chalk';
 import path from 'path';
 import fs from 'fs-extra';
-import { constants as fsConstants } from 'fs';
 import { execa } from 'execa';
 import { GitWorktree, listWorktrees, getRepoRoot } from '../../lib/git.js';
 import { getManagedWorktreesRoot } from '../../lib/global-config.js';
 import { log, ui } from '../../lib/ui.js';
+import { commandExists } from '../../lib/shell.js';
 import { ensureAutocompletePrompt } from '../../lib/prompt.js';
 import {
     detectWorktreeType,
@@ -181,39 +181,6 @@ export function formatOpenSpecialChoice(value: typeof OTHER_COMMAND_ACTION | typ
     return allowShellAction
         ? formatOpenColumns('Nothing', 'skip', 'just enter the shell')
         : formatOpenColumns('Do not open', 'skip', 'return after selection');
-}
-
-export async function commandExists(command: string): Promise<boolean> {
-    if (!command) return false;
-
-    const isWindows = process.platform === 'win32';
-    const pathEntries = (process.env.PATH || '')
-        .split(path.delimiter)
-        .filter(Boolean);
-
-    const extensions = isWindows
-        ? (process.env.PATHEXT || '.EXE;.CMD;.BAT')
-            .split(';')
-            .map(ext => ext.toLowerCase())
-        : [''];
-
-    const hasPathSeparator = command.includes('/') || command.includes('\\');
-    const candidates = hasPathSeparator
-        ? [command]
-        : pathEntries.flatMap(dir => extensions.map(ext => path.join(dir, `${command}${ext}`)));
-
-    const mode = isWindows ? fsConstants.F_OK : fsConstants.X_OK;
-
-    for (const candidate of candidates) {
-        try {
-            await fs.access(candidate, mode);
-            return true;
-        } catch {
-            // Continue scanning
-        }
-    }
-
-    return false;
 }
 
 export async function macOSAppBundleExists(bundleId: string): Promise<boolean> {

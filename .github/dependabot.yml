@@ -1,0 +1,66 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      cli-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      cli-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Node types follow the supported runtime, not the latest Node release.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /apps/site
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      site-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      site-minor-and-patch:
+        update-types: [minor, patch]
+      # These packages must change major versions together.
+      react-major:
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
+        update-types: [major]
+      next-major:
+        patterns: [next, eslint-config-next]
+        update-types: [major]
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]

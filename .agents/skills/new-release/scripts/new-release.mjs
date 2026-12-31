@@ -11,7 +11,7 @@ const level = args.find((arg) => validLevels.has(arg));
 const dryRun = args.includes("--dry-run");
 
 if (!level) {
-  console.error("Usage: node skills/new-release/scripts/new-release.mjs <patch|minor|major> [--dry-run]");
+  console.error("Usage: node .agents/skills/new-release/scripts/new-release.mjs <patch|minor|major> [--dry-run]");
   exit(1);
 }
 
@@ -57,7 +57,7 @@ if (dryRun) {
   console.log(`Would run: npm version ${level} --no-git-tag-version`);
   console.log(`Would run: git commit -m "chore: release ${tagName}"`);
   console.log(`Would run: git tag ${tagName}`);
-  console.log("Would run: git push origin main --follow-tags");
+  console.log(`Would run: git push --atomic origin main refs/tags/${tagName}`);
   exit(0);
 }
 
@@ -73,7 +73,7 @@ if (existsSync(join(root, "package-lock.json"))) {
 run("git", ["add", ...filesToCommit]);
 run("git", ["commit", "-m", `chore: release ${tagName}`]);
 run("git", ["tag", tagName]);
-run("git", ["push", "origin", "main", "--follow-tags"]);
+run("git", ["push", "--atomic", "origin", "main", `refs/tags/${tagName}`]);
 
 function parseVersion(version) {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);

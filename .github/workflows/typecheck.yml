@@ -58,6 +58,49 @@ jobs:
       - name: Run validation
         run: pnpm test
 
+  linux-install:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian
+            image: node:22-bookworm-slim
+            setup: apt-get update && apt-get install -y git tmux
+          - distro: alpine
+            image: node:22-alpine
+            setup: apk add bash git tmux
+    name: linux-install (${{ matrix.distro }})
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Package release asset
+        run: pnpm release:pack
+
+      - name: Install and exercise the CLI
+        env:
+          IMAGE: ${{ matrix.image }}
+          SETUP: ${{ matrix.setup }}
+        run: |
+          docker run --rm \
+            -v "$PWD/scripts:/scripts:ro" \
+            -v "$PWD/.release:/asset:ro" \
+            "$IMAGE" \
+            sh -c "$SETUP && bash /scripts/smoke-test-install.sh /scripts/install.sh /asset"
+
   site:
     runs-on: ubuntu-latest
     defaults:

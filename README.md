@@ -36,6 +36,15 @@ Or try it without installing:
 npx yggtree
 ```
 
+### Supported Platforms
+
+Yggtree needs Git and Node.js 22.13 or newer.
+
+* **macOS** and **Linux** are supported. Every change is installed and tested on Debian and Alpine.
+* **Windows** is not tested yet.
+
+The install script also needs `bash`, `curl`, and `tar`. On Alpine, add them with `apk add bash curl tar`.
+
 ### Agent Skills
 
 An agent skill is now available for your favorite agents.

@@ -5,6 +5,7 @@ import chalk from 'chalk';
 import { GitWorktree, listWorktrees } from '../../lib/git.js';
 import { getManagedWorktreesRoot } from '../../lib/global-config.js';
 import { log, ui } from '../../lib/ui.js';
+import { resolveShell } from '../../lib/shell.js';
 import { ensureRepoContext } from '../../lib/repo-context.js';
 import {
     detectWorktreeType,
@@ -115,10 +116,16 @@ export async function enterCommand(wtName?: string, options: { exec?: string } =
             }
         }
 
+        const shell = await resolveShell(process.env.SHELL);
+        if (!shell) {
+            log.error('No shell found. Set the SHELL environment variable to an installed shell.');
+            process.exitCode = 1;
+            return;
+        }
+
         log.info(`Spawning sub-shell in ${ui.path(targetWt?.path || '')}...`);
         log.dim('Type "exit" to return to the main terminal.');
 
-        const shell = process.env.SHELL || 'zsh';
         const child = spawn(shell, [], {
             cwd: targetWt?.path,
             stdio: 'inherit',
@@ -126,6 +133,11 @@ export async function enterCommand(wtName?: string, options: { exec?: string } =
                 ...process.env,
                 YGGTREE_SHELL: 'true'
             }
+        });
+
+        child.on('error', (error) => {
+            log.error(`Could not start ${shell}: ${error.message}`);
+            process.exitCode = 1;
         });
 
         child.on('exit', (code) => {

@@ -20,7 +20,7 @@ one of `patch`, `minor`, or `major`.
 3. Run the bundled helper:
 
    ```bash
-   node skills/new-release/scripts/new-release.mjs patch
+   node .agents/skills/new-release/scripts/new-release.mjs patch
    ```
 
    Replace `patch` with `minor` or `major` when appropriate.
@@ -33,7 +33,7 @@ one of `patch`, `minor`, or `major`.
    - run `npm version patch|minor|major --no-git-tag-version`;
    - commit the changelog and version bump;
    - create the `vX.Y.Z` tag;
-   - run `git push origin main --follow-tags`.
+   - run `git push --atomic origin main refs/tags/vX.Y.Z`.
 
 ## Validation And Safety
 
@@ -41,12 +41,12 @@ one of `patch`, `minor`, or `major`.
   changing files or running git/npm commands:
 
   ```bash
-  node skills/new-release/scripts/new-release.mjs minor --dry-run
+  node .agents/skills/new-release/scripts/new-release.mjs minor --dry-run
   ```
 
 - The helper requires a clean `main` checkout before it edits files.
 - If the helper stops before `npm version`, fix the reported issue and rerun.
 - If `npm version` succeeds but the push fails, inspect the tag and commit before
-  retrying `git push origin main --follow-tags`.
+  retrying `git push --atomic origin main refs/tags/vX.Y.Z`.
 - Do not manually create the version commit or tag unless recovering from a
   failed release command.

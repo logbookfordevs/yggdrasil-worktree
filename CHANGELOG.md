@@ -4,10 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release - TBD
 
+## [v1.5.2] - 2026-12-31
+
 ### Fixed
 - Installation and updates now resolve the latest release without consuming GitHub API quota, avoiding failures when the shared IP rate limit is exhausted.
+- Dependencies with known vulnerabilities are updated, including the package that runs git and shell commands.
 
 ### Changed
+- Releases are now built and tested without permission to publish, and npm publishing runs in a separate step.
+- Vulnerabilities can now be reported privately through GitHub, as described in `SECURITY.md`.
 - Homepage emojis now use consistent outline icons that animate once on entering view and again on hover or support-card focus, respecting reduced-motion preferences.
 
 ## [v1.5.1] - 2026-08-09

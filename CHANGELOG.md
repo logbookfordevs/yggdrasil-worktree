@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Next Release - TBD
 
+### Changed
+- Yggtree now requires Node.js 22.13 or newer. The installer and launcher stop with a clear message on older versions.
+- Commands now refuse extra arguments instead of ignoring them, so typos no longer go unnoticed.
+
 ## [v1.5.2] - 2026-12-31
 
 ### Fixed

@@ -142,14 +142,14 @@ find_local_root() {
 
 require_node() {
   if ! command -v node >/dev/null 2>&1; then
-    fail "node >=20 is required to run Yggtree"
+    fail "node >=22.13 is required to run Yggtree"
   fi
 
-  local major
-  major="$(node -p 'Number(process.versions.node.split(".")[0])' 2>/dev/null || true)"
+  local major minor
+  IFS=. read -r major minor _ <<< "$(node -p 'process.versions.node' 2>/dev/null || true)"
 
-  if [[ -z "$major" || "$major" -lt 20 ]]; then
-    fail "node >=20 is required to run Yggtree; found $(node --version 2>/dev/null || printf 'unknown') at $(command -v node)"
+  if (( ${major:-0} < 22 || (${major:-0} == 22 && ${minor:-0} < 13) )); then
+    fail "node >=22.13 is required to run Yggtree; found $(node --version 2>/dev/null || printf 'unknown') at $(command -v node)"
   fi
 }
 
@@ -171,13 +171,13 @@ set -euo pipefail
 YGGTREE_ENTRYPOINT=$escaped_entry_path
 
 if ! command -v node >/dev/null 2>&1; then
-  printf 'yggtree: node >=20 is required to run Yggtree.\n' >&2
+  printf 'yggtree: node >=22.13 is required to run Yggtree.\n' >&2
   exit 1
 fi
 
-YGGTREE_NODE_MAJOR="\$(node -p 'Number(process.versions.node.split(".")[0])' 2>/dev/null || true)"
-if [[ -z "\$YGGTREE_NODE_MAJOR" || "\$YGGTREE_NODE_MAJOR" -lt 20 ]]; then
-  printf 'yggtree: node >=20 is required to run Yggtree; found %s at %s\n' "\$(node --version 2>/dev/null || printf 'unknown')" "\$(command -v node)" >&2
+IFS=. read -r YGGTREE_NODE_MAJOR YGGTREE_NODE_MINOR _ <<< "\$(node -p 'process.versions.node' 2>/dev/null || true)"
+if (( \${YGGTREE_NODE_MAJOR:-0} < 22 || (\${YGGTREE_NODE_MAJOR:-0} == 22 && \${YGGTREE_NODE_MINOR:-0} < 13) )); then
+  printf 'yggtree: node >=22.13 is required to run Yggtree; found %s at %s\n' "\$(node --version 2>/dev/null || printf 'unknown')" "\$(command -v node)" >&2
   exit 1
 fi
 
